@@ -1,1 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiva Ops | Private Admin Backend</title>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <header>
+    <strong>KIVA HONEY — PRIVATE BACKEND</strong>
+    <button id="logout-btn" class="btn btn-gold hidden">Logout</button>
+  </header>
+
+  <div class="wrap">
+    <div id="login-view" class="panel" style="max-width:400px; margin:4rem auto;">
+      <h2 style="margin-bottom:1rem;">Admin Login</h2>
+      <form id="login-form">
+        <input type="email" id="admin-email" placeholder="Admin Email" required />
+        <input type="password" id="admin-pass" placeholder="Password" required />
+        <button type="submit" class="btn btn-gold" style="width:100%;">Sign In</button>
+      </form>
+      <p id="login-err" style="color:crimson; margin-top:0.6rem; font-size:0.9rem;"></p>
+    </div>
+
+    <div id="dash-view" class="hidden">
+      <div class="stats">
+        <div class="stat"><small>Total Orders</small><h2 id="st-orders">0</h2></div>
+        <div class="stat"><small>Revenue</small><h2 id="st-rev">₹0</h2></div>
+        <div class="stat"><small>Pending Orders</small><h2 id="st-pend">0</h2></div>
+        <div class="stat"><small>B2B Leads</small><h2 id="st-b2b">0</h2></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="orders-tab">Orders</button>
+        <button class="tab-btn" data-tab="products-tab">Products & Stock</button>
+        <button class="tab-btn" data-tab="batches-tab">Lab Batches</button>
+        <button class="tab-btn" data-tab="coupons-tab">Coupons</button>
+        <button class="tab-btn" data-tab="leads-tab">B2B & Reviews</button>
+        <button class="tab-btn" data-tab="settings-tab">Store Settings</button>
+      </div>
+
+      <!-- ORDERS -->
+      <section id="orders-tab" class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h3>Orders Management</h3>
+          <button id="export-csv-btn" class="btn btn-green">Export CSV</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Items & Total</th><th>Status & AWB</th><th>Actions</th></tr></thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="products-tab" class="panel hidden">
+        <h3>Add New Product</h3>
+        <form id="product-form">
+          <input type="text" id="p-name" placeholder="Product Name (e.g., Wild Forest Honey)" required />
+          <select id="p-cat"><option>Monofloral</option><option>Multifloral</option><option>Infused</option></select>
+          <input type="url" id="p-img" placeholder="Image URL (ImgBB / GitHub)" />
+          <textarea id="p-desc" rows="2" placeholder="Description"></textarea>
+          <div class="grid-3">
+            <input type="number" id="p-250" placeholder="250g Price ₹" required />
+            <input type="number" id="s-250" placeholder="250g Stock" value="20" required />
+            <input type="number" id="p-500" placeholder="500g Price ₹" required />
+            <input type="number" id="s-500" placeholder="500g Stock" value="20" required />
+            <input type="number" id="p-1000" placeholder="1kg Price ₹" required />
+            <input type="number" id="s-1000" placeholder="1kg Stock" value="10" required />
+          </div>
+          <button type="submit" class="btn btn-gold">Save Product</button>
+        </form>
+        <div id="products-list" style="margin-top:1.5rem;"></div>
+      </section>
+
+      <!-- BATCHES -->
+      <section id="batches-tab" class="panel hidden">
+        <h3>Publish Lab Batch Report</h3>
+        <form id="batch-form">
+          <input type="text" id="b-code" placeholder="Batch Code (e.g., KIVA-2026-B01)" required />
+          <input type="text" id="b-floral" placeholder="Floral Source" required />
+          <input type="text" id="b-region" placeholder="Harvest Region" required />
+          <div class="grid-3">
+            <input type="text" id="b-moist" placeholder="Moisture %" required />
+            <input type="text" id="b-hmf" placeholder="HMF mg/kg" required />
+            <input type="url" id="b-url" placeholder="Lab PDF Link (optional)" />
+          </div>
+          <button type="submit" class="btn btn-gold">Save Batch</button>
+        </form>
+      </section>
+
+      <!-- COUPONS -->
+      <section id="coupons-tab" class="panel hidden">
+        <h3>Create Coupon</h3>
+        <form id="coupon-form">
+          <input type="text" id="c-code" placeholder="Code (e.g., KIVA10)" required />
+          <div class="grid-3">
+            <select id="c-type"><option value="percent">Percent (%)</option><option value="flat">Flat (₹)</option></select>
+            <input type="number" id="c-val" placeholder="Discount Value" required />
+            <input type="number" id="c-min" placeholder="Min Order ₹" value="0" />
+          </div>
+          <button type="submit" class="btn btn-gold">Save Coupon</button>
+        </form>
+      </section>
+
+      <!-- B2B & REVIEWS -->
+      <section id="leads-tab" class="panel hidden">
+        <h3>Wholesale / B2B Inquiries</h3>
+        <div id="b2b-list" style="margin:0.8rem 0 1.8rem;"></div>
+        <h3>Customer Reviews Moderation</h3>
+        <div id="rev-list" style="margin-top:0.8rem;"></div>
+      </section>
+
+      <!-- LIVE STORE SETTINGS -->
+      <section id="settings-tab" class="panel hidden">
+        <h3>Live Storefront Settings (No Code Updates Needed)</h3>
+        <form id="settings-form">
+          <label>Announcement Bar Text</label>
+          <input type="text" id="set-announce" />
+          <label>WhatsApp Number (with 91, no +)</label>
+          <input type="text" id="set-wa" placeholder="919876543210" />
+          <div class="grid-3">
+            <div><label>Free Shipping Above (₹)</label><input type="number" id="set-free" /></div>
+            <div><label>Shipping Charge (₹)</label><input type="number" id="set-fee" /></div>
+            <div><label>FSSAI Footer Text</label><input type="text" id="set-fssai" placeholder="FSSAI Lic: 12345678901234" /></div>
+          </div>
+          <label>Cloudflare Worker URL (for Razorpay Online Payments)</label>
+          <input type="url" id="set-worker" placeholder="https://kiva-worker.yourname.workers.dev" />
+          <button type="submit" class="btn btn-gold">Update Live Store</button>
+        </form>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
 
