@@ -1,4 +1,4 @@
-const API_URL = "https://kiva-api.web--dev.workers.dev/"; // Replace with your Worker URL
+const API_URL = "https://kiva-api.web--dev.workers.dev"; // Replace with your Worker URL
 let token = localStorage.getItem("kiva_admin_token") || "";
 let cachedOrders = [];
 
